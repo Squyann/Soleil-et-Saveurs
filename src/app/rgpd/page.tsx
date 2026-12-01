@@ -35,7 +35,7 @@ export default function RGPDPage() {
           <h1 className="titre text-[44px] md:text-[64px] text-olivier leading-none">
             Politique de<br /><span className="italic font-medium text-terre-cuite">confidentialité</span>
           </h1>
-          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 25 octobre 2026 — Conforme au RGPD (UE) 2016/679</p>
+          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 1er décembre 2026 — Conforme au RGPD (UE) 2016/679</p>
         </div>
       </section>
 
@@ -229,13 +229,6 @@ export default function RGPDPage() {
                 <div>
                   <p className="font-extrabold text-xs uppercase text-olivier mb-1">Brevo (Sendinblue SAS, France)</p>
                   <p className="text-olivier-doux font-medium text-[13px]">Envoi des e-mails de commande et de livraison, et de nos offres si vous les avez acceptées (adresse e-mail, nom, adresse et contenu de la commande).</p>
-                </div>
-              </div>
-              <div className="bg-white border border-[#E8DCCB] rounded-2xl p-5 flex items-start gap-4">
-                <div className="w-10 h-10 bg-lin rounded-xl flex items-center justify-center flex-shrink-0 font-extrabold text-xs text-olivier">TG</div>
-                <div>
-                  <p className="font-extrabold text-xs uppercase text-olivier mb-1">Telegram et Anthropic</p>
-                  <p className="text-olivier-doux font-medium text-[13px]">Assistant de gestion réservé à l'administrateur : consultation des commandes du jour (nom, téléphone, adresse, articles).</p>
                 </div>
               </div>
               <div className="bg-white border border-[#E8DCCB] rounded-2xl p-5 flex items-start gap-4">
