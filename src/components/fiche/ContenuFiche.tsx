@@ -2,7 +2,7 @@
 // saisonnalité et recettes. Reçoit la fiche déjà fusionnée (variante choisie +
 // produit principal) : changer de variante change tout ce contenu.
 import React from 'react';
-import { MapPin, Sparkles, Utensils, Refrigerator, ChefHat, Leaf, Clock, Users, Check, ChevronDown } from 'lucide-react';
+import { BookOpen, Sparkles, Utensils, Refrigerator, ChefHat, Leaf, Clock, Users, Check, ChevronDown } from 'lucide-react';
 import Rubrique from '@/components/fiche/Rubrique';
 import { MOIS, MOIS_COURTS, type FicheAffichee, type Recette } from '@/lib/fiches';
 
@@ -118,7 +118,7 @@ export default function ContenuFiche({ fiche, moisCourant }: { fiche: FicheAffic
   const deSaison = saison.includes(moisCourant);
   const recettes = fiche.recettes;
   const rubriques = [
-    { cle: 'origine', titre: 'Origine', texte: fiche.origine_detail, icone: <MapPin className="w-[22px] h-[22px]" /> },
+    { cle: 'origine', titre: 'Origine et histoire', texte: fiche.origine_detail, icone: <BookOpen className="w-[22px] h-[22px]" /> },
     { cle: 'caracteristiques', titre: 'Caractéristiques', texte: fiche.caracteristiques, icone: <Sparkles className="w-[22px] h-[22px]" />, liste: true },
     { cle: 'gout', titre: 'Goût et saveurs', texte: fiche.gout, icone: <Utensils className="w-[22px] h-[22px]" /> },
     { cle: 'conservation', titre: 'Conservation', texte: fiche.conservation, icone: <Refrigerator className="w-[22px] h-[22px]" /> },
