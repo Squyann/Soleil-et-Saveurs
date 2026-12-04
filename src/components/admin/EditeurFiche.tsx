@@ -33,7 +33,7 @@ type Formulaire = {
 
 const RUBRIQUES: { cle: keyof Formulaire; titre: string; aide: string }[] = [
   { cle: 'description', titre: 'Description', aide: 'Présentation du produit (obligatoire pour publier la page).' },
-  { cle: 'origine_detail', titre: 'Origine', aide: 'Région, producteur, mode de culture…' },
+  { cle: 'origine_detail', titre: 'Origine et histoire', aide: 'D’où vient le produit à l’origine, depuis quand il existe, son histoire (pas sa provenance actuelle).' },
   { cle: 'caracteristiques', titre: 'Caractéristiques et particularités', aide: 'Variété, calibre, couleur, texture…' },
   { cle: 'gout', titre: 'Goût et saveurs', aide: 'Sucré, acidulé, parfumé, croquant…' },
   { cle: 'conservation', titre: 'Conservation', aide: 'Où et combien de temps le conserver.' },

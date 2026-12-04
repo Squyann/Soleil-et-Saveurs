@@ -22,7 +22,7 @@ const BUCKET = 'produits-images';
 const LIBELLES: Record<RubriqueTexte, { titre: string; aide: string; court?: boolean }> = {
   accroche: { titre: 'Phrase d’accroche', aide: 'Affichée sous le titre.', court: true },
   description: { titre: 'Description', aide: 'Présentation de la variante.' },
-  origine_detail: { titre: 'Origine', aide: 'Région, producteur, mode de culture…' },
+  origine_detail: { titre: 'Origine et histoire', aide: 'D’où vient la variété à l’origine et son histoire (pas sa provenance actuelle).' },
   caracteristiques: { titre: 'Caractéristiques', aide: 'Une ligne par point (affichées avec une coche).' },
   gout: { titre: 'Goût et saveurs', aide: 'Sucré, acidulé, parfumé, croquant…' },
   conservation: { titre: 'Conservation', aide: 'Où et combien de temps la conserver.' },
