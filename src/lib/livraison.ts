@@ -6,9 +6,9 @@
 //   Saint-Nom-la-Bretèche.
 // - Livraison OFFERTE pour une adresse située dans l'une de ces 4 villes, quel
 //   que soit le montant (ville reconnue par son code INSEE).
-// - Ailleurs dans les Yvelines : offerte dès 40 € de produits (avant remises),
-//   sinon 3 € (≤ 3 km), 4 € (≤ 6 km) ou 5 € selon la distance au relais le plus
-//   proche ; 5 € si l'adresse n'a pas pu être localisée.
+// - Ailleurs dans les Yvelines, selon le montant des produits (avant remises) :
+//   3 € en dessous de 25 €, 1,50 € de 25 à 40 €, offerte dès 40 €.
+//   La distance au relais n'entre plus dans le calcul (migration 20261207).
 
 export const RELAIS = [
   { nom: 'Chatou', codeInsee: '78146', lat: 48.8897, lon: 2.1574 },
@@ -18,13 +18,10 @@ export const RELAIS = [
 ];
 
 export const SEUIL_LIVRAISON_OFFERTE = 40;
+export const SEUIL_LIVRAISON_REDUITE = 25;
+export const FRAIS_LIVRAISON = 3;
+export const FRAIS_LIVRAISON_REDUITS = 1.5;
 export const MINIMUM_COMMANDE = 10;
-export const PALIERS_FRAIS = [
-  { jusquA: 3, frais: 3 },
-  { jusquA: 6, frais: 4 },
-  { jusquA: Infinity, frais: 5 },
-];
-export const FRAIS_MAX = 5;
 
 function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371;
@@ -51,10 +48,19 @@ export function estVilleRelais(props: ProprietesAdresse): boolean {
   return RELAIS.some(r => r.codeInsee === String(props?.citycode ?? ''));
 }
 
-export function fraisLivraison({ sousTotal, distance, villeRelais }: { sousTotal: number; distance: number | null; villeRelais: boolean }): number {
+// La distance reste calculée (affichée dans l'appli et les e-mails) mais ne
+// change plus le prix.
+export function fraisLivraison({ sousTotal, villeRelais }: { sousTotal: number; distance?: number | null; villeRelais: boolean }): number {
   if (sousTotal <= 0 || villeRelais || sousTotal >= SEUIL_LIVRAISON_OFFERTE) return 0;
-  if (distance == null) return FRAIS_MAX;
-  return PALIERS_FRAIS.find(p => distance <= p.jusquA)!.frais;
+  return sousTotal >= SEUIL_LIVRAISON_REDUITE ? FRAIS_LIVRAISON_REDUITS : FRAIS_LIVRAISON;
+}
+
+// Prochain palier à atteindre, pour encourager le client :
+// « Encore 4,20 € pour la livraison à 1,50 € » puis « … pour la livraison offerte ».
+export function prochainPalierLivraison(sousTotal: number): { reste: number; libelle: string } | null {
+  if (sousTotal < SEUIL_LIVRAISON_REDUITE - 0.005) return { reste: SEUIL_LIVRAISON_REDUITE - sousTotal, libelle: 'la livraison à 1,50 €' };
+  if (sousTotal < SEUIL_LIVRAISON_OFFERTE - 0.005) return { reste: SEUIL_LIVRAISON_OFFERTE - sousTotal, libelle: 'la livraison offerte' };
+  return null;
 }
 
 // « Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre et Saint-Nom-la-Bretèche »

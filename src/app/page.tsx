@@ -271,7 +271,7 @@ export default function Home() {
               <p className="text-[15px] font-semibold text-olivier-doux mb-6 leading-snug">
                 {infoLivraison.villeRelais
                   ? <><span className="text-[#15803D] font-extrabold">Livraison offerte</span> chez vous, quel que soit le montant.</>
-                  : <>Livraison {infoLivraison.frais.toFixed(0)} €, <span className="text-[#15803D] font-extrabold">offerte dès 40 €</span> de produits.</>}
+                  : <>Livraison 3 € maximum, 1,50 € dès 25 €, <span className="text-[#15803D] font-extrabold">offerte dès 40 €</span> de produits.</>}
               </p>
             )}
             <div className="space-y-2">
