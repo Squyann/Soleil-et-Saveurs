@@ -38,9 +38,17 @@ export const distanceAuRelais = (lat: number, lon: number) =>
 // Propriétés d'une adresse renvoyées par api-adresse.data.gouv.fr
 type ProprietesAdresse = { citycode?: string; postcode?: string } | null | undefined;
 
-// Zone de livraison : tout le département des Yvelines (78).
+// Zone de livraison : les Yvelines (78), et aussi les Hauts-de-Seine (92),
+// acceptés sans être annoncés : aucun texte du site ne mentionne le 92.
+// Même liste côté serveur (creer_commande, migration 20261207b).
+export const DEPARTEMENTS_LIVRES = ['78', '92'];
+
+export function estDepartementLivre(code: string | null | undefined): boolean {
+  return DEPARTEMENTS_LIVRES.some(d => String(code || '').startsWith(d));
+}
+
 export function estDansLesYvelines(props: ProprietesAdresse): boolean {
-  return String(props?.citycode || props?.postcode || '').startsWith('78');
+  return estDepartementLivre(props?.citycode || props?.postcode);
 }
 
 // L'adresse est-elle dans une ville de point relais (livraison offerte) ?
