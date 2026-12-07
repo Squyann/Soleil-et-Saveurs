@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import { Mail, Lock, ArrowRight, Loader2, Gift, ShieldCheck, Calendar, Phone, MapPin, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { estDepartementLivre } from '@/lib/livraison';
 import Link from 'next/link';
 import GabaritConnexion, { etiquetteChamp, champ, champAvecIcone, iconeChamp, boutonPrincipal, messageErreur } from '@/components/GabaritConnexion';
 
@@ -43,11 +44,11 @@ export default function SignupPage() {
     }, 250);
   };
 
-  // --- ZONE DE LIVRAISON : tout le département des Yvelines (78) ---
+  // --- ZONE DE LIVRAISON : départements livrés (estDepartementLivre) ---
   // Le code INSEE (citycode) et le code postal commencent par le n° de département.
   const [addressDept, setAddressDept] = useState<string | null>(null);
 
-  const isEligibleZone = (addressDept || '').startsWith('78');
+  const isEligibleZone = estDepartementLivre(addressDept);
 
   // --- VALIDATIONS ---
   const isPhoneValid = phone.replace(/\s/g, '').length === 10;

@@ -764,7 +764,7 @@ export default function ComptePage() {
                     <p className="text-[17px] md:text-lg font-bold leading-snug break-words">{profile?.address || 'Aucune adresse renseignée'}</p>
                     {profile?.address && (
                       <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECF7EF] text-[13px] font-bold text-[#166534]">
-                        <Check className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden />Zone 78 — Livrable
+                        <Check className="w-3.5 h-3.5" strokeWidth={2.6} aria-hidden />Adresse livrable
                       </p>
                     )}
                   </div>

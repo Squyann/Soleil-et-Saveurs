@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import PointsRelais from '@/components/PointsRelais';
+import { estDepartementLivre } from '@/lib/livraison';
 import { MapPin, Clock, Package, RefreshCcw, AlertCircle, Gift, Check, ArrowRight, Loader2 } from 'lucide-react';
 
 // --- EXEMPLES DE VILLES DESSERVIES (la livraison couvre tout le 78) ---
@@ -44,17 +45,17 @@ export default function LivraisonPage() {
   const [status, setStatus] = useState<'idle' | 'eligible' | 'not-eligible'>('idle');
   const [checking, setChecking] = useState(false);
 
-  // Éligibilité : le code postal doit correspondre à une commune des Yvelines (78).
+  // Éligibilité : le code postal doit correspondre à une commune d'un département livré.
   const checkEligibility = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^78\d{3}$/.test(userCP)) { setStatus('not-eligible'); return; }
+    if (!/^\d{5}$/.test(userCP) || !estDepartementLivre(userCP)) { setStatus('not-eligible'); return; }
     setChecking(true);
     setStatus('idle');
     try {
       const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(userCP)}&type=municipality&limit=10`);
       const data = await res.json();
       const eligible = (data.features || []).some((f: any) =>
-        String(f.properties?.citycode || f.properties?.postcode || '').startsWith('78')
+        estDepartementLivre(f.properties?.citycode || f.properties?.postcode)
       );
       setStatus(eligible ? 'eligible' : 'not-eligible');
     } catch {
