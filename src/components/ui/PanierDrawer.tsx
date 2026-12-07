@@ -10,7 +10,7 @@ import { formatPrix, libelleQuantite } from '@/lib/format';
 import { messageCode, type EtatCode } from '@/lib/codesPromo';
 import { distanceAuRelais, estDansLesYvelines, estVilleRelais, fraisLivraison as calculerFraisLivraison, prochainPalierLivraison, SEUIL_LIVRAISON_OFFERTE, SEUIL_LIVRAISON_REDUITE } from '@/lib/livraison';
 
-// Géocode une adresse : distance au relais le plus proche (pour les frais),
+// Géocode une adresse : distance au relais le plus proche (pour information),
 // coordonnées, appartenance aux Yvelines (éligibilité) et ville de point relais
 // (livraison offerte). Règles dans src/lib/livraison.ts.
 async function geocoderAdresse(adresse: string): Promise<{ dist: number; lat: number; lon: number; dansYvelines: boolean; villeRelais: boolean } | null> {
