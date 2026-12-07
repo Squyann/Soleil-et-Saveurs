@@ -2,7 +2,7 @@
 // Accueil : l'essentiel du jour, mis à jour en direct
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Route } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatPrix } from '@/lib/format';
 import { statutNormalise, type Statut } from '@/lib/gestion/statuts';
@@ -67,6 +67,7 @@ export default function Accueil() {
       aPreparer: actives.filter((c) => (c.s === 'nouvelle' || c.s === 'preparation') && c.date_livraison && c.date_livraison <= demain),
       duJour,
       livreesDuJour: duJour.filter((c) => c.s === 'livree').length,
+      aLivrerDuJour: duJour.filter((c) => c.s === 'nouvelle' || c.s === 'preparation' || c.s === 'livraison').length,
       montantDuJour: duJour.reduce((a, c) => a + (Number(c.total) || 0), 0),
       demain: actives.filter((c) => c.date_livraison === demain).length,
     };
@@ -95,6 +96,17 @@ export default function Accueil() {
               <Tuile href="/gestion/commandes?filtre=demain" valeur={resume.demain} libelle="Demain" />
             )}
           </div>
+
+          {resume.aLivrerDuJour > 0 && (
+            <Link href={`/gestion/commandes/tournee?date=${jour}`} className="mt-3 flex min-h-[56px] items-center gap-3 rounded-2xl bg-olivier px-4 text-lin active:opacity-90">
+              <Route className="h-6 w-6 flex-none text-safran" aria-hidden="true" />
+              <span className="min-w-0 flex-1">
+                <b className="block text-[15.5px]">Tournée du jour</b>
+                <span className="text-[12.5px] text-lin/80">{resume.aLivrerDuJour} adresse{resume.aLivrerDuJour > 1 ? 's' : ''} dans le meilleur ordre</span>
+              </span>
+              <ChevronRight className="h-5 w-5 flex-none text-lin/70" aria-hidden="true" />
+            </Link>
+          )}
 
           <h2 className="mt-6 mb-2 text-[13px] font-extrabold uppercase tracking-[0.08em] text-olivier-gris">À traiter en premier</h2>
           {resume.aPreparer.length === 0 && resume.nouvelles.length === 0 ? (

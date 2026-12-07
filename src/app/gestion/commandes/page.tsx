@@ -4,7 +4,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { ChevronRight, ListChecks, Search, X } from 'lucide-react';
+import { ChevronRight, ListChecks, Route, Search, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatPrix } from '@/lib/format';
 import { COLONNES, lignes, statutDe, ville, type Commande } from '@/lib/gestion/commandes';
@@ -72,7 +72,7 @@ function ListeCommandes() {
   const jour = aujourdhui();
   const demain = aujourdhui(1);
 
-  const { groupes, comptes, preparables } = useMemo(() => {
+  const { groupes, comptes, preparables, tournees } = useMemo(() => {
     const q = recherche.trim().toLowerCase();
     const tout = (commandes ?? []).filter((c) => {
       if (filtreDate === 'aujourdhui' && c.date_livraison !== jour) return false;
@@ -110,7 +110,9 @@ function ListeCommandes() {
       const s = statutDe(c);
       if ((s === 'nouvelle' || s === 'preparation') && c.date_livraison && c.date_livraison >= jour) preparables.set(c.date_livraison, (preparables.get(c.date_livraison) ?? 0) + 1);
     }
-    return { groupes, comptes, preparables: [...preparables.entries()].sort(([a], [b]) => a.localeCompare(b)) };
+    // Tournées d'aujourd'hui et de demain (commandes encore à livrer)
+    const tournees = [jour, demain].map((d) => [d, (commandes ?? []).filter((c) => c.date_livraison === d && ['nouvelle', 'preparation', 'livraison'].includes(statutDe(c))).length] as const).filter(([, n]) => n > 0);
+    return { groupes, comptes, preparables: [...preparables.entries()].sort(([a], [b]) => a.localeCompare(b)), tournees };
   }, [commandes, recherche, onglet, filtreDate, jour, demain]);
 
   const titreJour = (d: string) => {
@@ -176,8 +178,14 @@ function ListeCommandes() {
         ))}
       </div>
 
-      {preparables.length > 0 && (
+      {(preparables.length > 0 || tournees.length > 0) && (
         <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none]">
+          {tournees.map(([d, n]) => (
+            <Link key={`t-${d}`} href={`/gestion/commandes/tournee?date=${d}`} className="flex min-h-[48px] flex-none items-center gap-2 rounded-2xl bg-olivier px-3.5 text-[13.5px] font-bold text-lin">
+              <Route className="h-5 w-5" aria-hidden="true" />
+              Tournée {d === jour ? 'aujourd’hui' : 'demain'} · {n}
+            </Link>
+          ))}
           {preparables.slice(0, 3).map(([d, n]) => (
             <Link key={d} href={`/gestion/commandes/preparation?date=${d}`} className="flex min-h-[48px] flex-none items-center gap-2 rounded-2xl bg-terre-pale px-3.5 text-[13.5px] font-bold text-brique">
               <ListChecks className="h-5 w-5" aria-hidden="true" />

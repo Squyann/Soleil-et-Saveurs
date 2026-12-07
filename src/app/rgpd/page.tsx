@@ -35,7 +35,7 @@ export default function RGPDPage() {
           <h1 className="titre text-[44px] md:text-[64px] text-olivier leading-none">
             Politique de<br /><span className="italic font-medium text-terre-cuite">confidentialité</span>
           </h1>
-          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 1er décembre 2026 — Conforme au RGPD (UE) 2016/679</p>
+          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 7 décembre 2026 — Conforme au RGPD (UE) 2016/679</p>
         </div>
       </section>
 
@@ -236,6 +236,13 @@ export default function RGPDPage() {
                 <div>
                   <p className="font-extrabold text-xs uppercase text-olivier mb-1">Base Adresse Nationale (État)</p>
                   <p className="text-olivier-doux font-medium text-[13px]">Vérification et géolocalisation de l'adresse saisie (api-adresse.data.gouv.fr), pour la zone et les frais de livraison.</p>
+                </div>
+              </div>
+              <div className="bg-white border border-[#E8DCCB] rounded-2xl p-5 flex items-start gap-4">
+                <div className="w-10 h-10 bg-lin rounded-xl flex items-center justify-center flex-shrink-0 font-extrabold text-xs text-olivier">OS</div>
+                <div>
+                  <p className="font-extrabold text-xs uppercase text-olivier mb-1">OSRM (Open Source Routing Machine, données OpenStreetMap)</p>
+                  <p className="text-olivier-doux font-medium text-[13px]">Calcul de l'ordre de passage de nos tournées de livraison (router.project-osrm.org) : seules les coordonnées géographiques des adresses du jour sont transmises, sans nom ni coordonnées de contact.</p>
                 </div>
               </div>
             </div>
