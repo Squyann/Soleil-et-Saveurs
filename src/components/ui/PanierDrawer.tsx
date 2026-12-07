@@ -8,7 +8,7 @@ import { calculerPanier, rafraichirPanier } from '@/lib/panier';
 import { prochainePromo } from '@/lib/prix';
 import { formatPrix, libelleQuantite } from '@/lib/format';
 import { messageCode, type EtatCode } from '@/lib/codesPromo';
-import { distanceAuRelais, estDansLesYvelines, estVilleRelais, fraisLivraison as calculerFraisLivraison, SEUIL_LIVRAISON_OFFERTE } from '@/lib/livraison';
+import { distanceAuRelais, estDansLesYvelines, estVilleRelais, fraisLivraison as calculerFraisLivraison, prochainPalierLivraison, SEUIL_LIVRAISON_OFFERTE, SEUIL_LIVRAISON_REDUITE } from '@/lib/livraison';
 
 // Géocode une adresse : distance au relais le plus proche (pour les frais),
 // coordonnées, appartenance aux Yvelines (éligibilité) et ville de point relais
@@ -296,8 +296,8 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
   const totalApresRemise = sousTotalFinal - remiseMontant - remiseCodeMontant;
   // Livraison offerte dans les villes des points relais, ou dès 40 € de produits
   // avant remise (une remise ne fait pas perdre la livraison offerte). Sinon
-  // 3 € / 4 € / 5 € selon la distance au relais le plus proche. Le serveur
-  // recalcule le montant en géocodant lui-même l'adresse.
+  // 1,50 € dès 25 € de produits, 3 € en dessous. Le serveur recalcule le
+  // montant en géocodant lui-même l'adresse (ville relais).
   const fraisLivraison = calculerFraisLivraison({ sousTotal: sousTotalFinal, distance: distanceRelais, villeRelais });
   const totalFinal = totalApresRemise + fraisLivraison;
   const minimumNonAtteint = user && (panier || []).length > 0 && totalApresRemise < 10;
@@ -394,7 +394,7 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
   // Frais connus dès que l'adresse est validée (ou offerts par le montant)
   const livraisonConnue = distanceValide === true || fraisLivraison === 0;
   const libelleLivraison = fraisLivraison === 0 ? (villeRelais ? 'Offerte (ville relais)' : 'Offerte') : formatPrix(fraisLivraison);
-  const resteLivraisonOfferte = SEUIL_LIVRAISON_OFFERTE - sousTotalFinal;
+  const palierLivraison = prochainPalierLivraison(sousTotalFinal);
   // Ce qu'il manque pour confirmer (étape 2)
   const manques = [
     !nom && 'votre nom',
@@ -555,10 +555,12 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
                     <div className="rounded-[18px] bg-olivier text-lin px-4 py-3.5 flex flex-col gap-2.5">
                       <p aria-live="polite" className="flex items-center gap-2.5 text-sm font-bold">
                         <Truck className="w-[18px] h-[18px] shrink-0 text-safran" aria-hidden />
-                        {villeRelais && distanceValide ? 'Livraison offerte (ville relais)' : resteLivraisonOfferte > 0.005 ? `Encore ${formatPrix(resteLivraisonOfferte)} pour la livraison offerte` : 'Livraison offerte'}
+                        {villeRelais && distanceValide ? 'Livraison offerte (ville relais)' : palierLivraison ? `Encore ${formatPrix(palierLivraison.reste)} pour ${palierLivraison.libelle}` : 'Livraison offerte'}
                       </p>
-                      <div className="h-[7px] rounded-full bg-olivier-doux overflow-hidden">
+                      <div className="relative h-[7px] rounded-full bg-olivier-doux overflow-hidden">
                         <div className="h-full rounded-full bg-halo transition-[width] duration-500 ease-out" style={{ width: `${villeRelais && distanceValide ? 100 : Math.max(0, Math.min(100, (sousTotalFinal / SEUIL_LIVRAISON_OFFERTE) * 100))}%` }} />
+                        {/* Repère du palier à 1,50 € */}
+                        <span aria-hidden className="absolute inset-y-0 w-[2px] bg-lin/70" style={{ left: `${(SEUIL_LIVRAISON_REDUITE / SEUIL_LIVRAISON_OFFERTE) * 100}%` }} />
                       </div>
                     </div>
 
@@ -968,8 +970,8 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
                       <dd className={fraisLivraison === 0 ? 'font-extrabold text-[#166534]' : 'tabular-nums'}>{libelleLivraison}</dd>
                     </div>
                   )}
-                  {totalApresRemise >= 10 && fraisLivraison > 0 && sousTotalFinal < SEUIL_LIVRAISON_OFFERTE && (
-                    <p className="text-right text-[13px] font-bold text-[#166534]">Encore {formatPrix(SEUIL_LIVRAISON_OFFERTE - sousTotalFinal)} pour la livraison offerte</p>
+                  {totalApresRemise >= 10 && fraisLivraison > 0 && palierLivraison && (
+                    <p className="text-right text-[13px] font-bold text-[#166534]">Encore {formatPrix(palierLivraison.reste)} pour {palierLivraison.libelle}</p>
                   )}
                 </dl>
               </div>

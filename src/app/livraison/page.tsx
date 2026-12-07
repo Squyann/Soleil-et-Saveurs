@@ -129,7 +129,7 @@ export default function LivraisonPage() {
           {[
             { Icone: Clock, vert: false, titre: 'Dès le lendemain', texte: 'Commandez avant minuit et choisissez votre date : livraison dès le lendemain, entre 15h et 20h, selon les jours proposés.' },
             { Icone: Package, vert: false, titre: 'Cagette consignée', texte: 'Consigne gratuite : rendez votre cagette au livreur lors de la livraison suivante.' },
-            { Icone: Gift, vert: true, titre: 'Frais de livraison', texte: 'Offerte à Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre et Saint-Nom-la-Bretèche. Ailleurs : offerte dès 40 €, sinon 3 € à 5 € selon la distance à nos points relais.', lien: true },
+            { Icone: Gift, vert: true, titre: 'Frais de livraison', texte: 'Offerte à Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre et Saint-Nom-la-Bretèche. Ailleurs : 3 € maximum, 1,50 € dès 25 € de produits, offerte dès 40 €.', lien: true },
           ].map(({ Icone, vert, titre, texte, lien }) => (
             <div key={titre} className="flex gap-3.5 p-[18px] md:p-7">
               <span className={`shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-[14px] md:rounded-[15px] flex items-center justify-center ${vert ? 'bg-[#ECF7EF] text-[#15803D]' : 'bg-terre-pale text-terre-cuite'}`} aria-hidden>

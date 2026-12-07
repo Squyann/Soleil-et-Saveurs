@@ -2,16 +2,16 @@
 import React from 'react';
 import { ArrowRight, ShoppingCart, Truck } from 'lucide-react';
 import { calculerPanier } from '@/lib/panier';
-import { SEUIL_LIVRAISON_OFFERTE } from '@/lib/livraison';
+import { prochainPalierLivraison, SEUIL_LIVRAISON_OFFERTE, SEUIL_LIVRAISON_REDUITE } from '@/lib/livraison';
 import { formatPrix } from '@/lib/format';
 
 // Barre de panier du catalogue : nombre d'articles, total (promotions
-// déduites, comme dans le panier) et progression vers la livraison offerte.
+// déduites, comme dans le panier) et progression vers la livraison à 1,50 € puis offerte.
 // Toute la barre ouvre le panier (événement écouté par ClientShell).
 export default function BarrePanier({ panier }: { panier: any[] }) {
   if (panier.length === 0) return null;
   const total = calculerPanier(panier).total;
-  const reste = SEUIL_LIVRAISON_OFFERTE - total;
+  const palier = prochainPalierLivraison(total);
   const progression = Math.max(0, Math.min(100, (total / SEUIL_LIVRAISON_OFFERTE) * 100));
 
   return (
@@ -40,10 +40,11 @@ export default function BarrePanier({ panier }: { panier: any[] }) {
           </span>
           <span aria-live="polite" className="flex items-center gap-2 text-xs md:text-sm font-bold leading-tight">
             <Truck className="hidden md:block w-[18px] h-[18px] shrink-0 text-safran" aria-hidden />
-            {reste > 0.005 ? `Encore ${formatPrix(reste)} pour la livraison offerte` : 'Livraison offerte'}
+            {palier ? `Encore ${formatPrix(palier.reste)} pour ${palier.libelle}` : 'Livraison offerte'}
           </span>
-          <span className="block h-1.5 md:h-2 rounded-full bg-olivier-doux overflow-hidden">
+          <span className="relative block h-1.5 md:h-2 rounded-full bg-olivier-doux overflow-hidden">
             <span className="block h-full rounded-full bg-halo transition-[width] duration-500 ease-out" style={{ width: `${progression}%` }} />
+            <span aria-hidden className="absolute inset-y-0 w-[2px] bg-lin/70" style={{ left: `${(SEUIL_LIVRAISON_REDUITE / SEUIL_LIVRAISON_OFFERTE) * 100}%` }} />
           </span>
         </span>
 

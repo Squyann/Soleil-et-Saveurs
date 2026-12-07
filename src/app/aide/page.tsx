@@ -27,7 +27,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: "Combien coûtent les frais de livraison ? Sont-ils gratuits ?",
-        a: "La livraison est OFFERTE, quel que soit le montant, si vous habitez dans une ville de nos points relais : Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre ou Saint-Nom-la-Bretèche.\n\nAilleurs dans les Yvelines, elle est OFFERTE dès 40 € de produits. En dessous, les frais dépendent de la distance (à vol d'oiseau) entre votre adresse et notre point relais le plus proche :\n• jusqu'à 3 km : 3 €\n• de 3 à 6 km : 4 €\n• au-delà de 6 km : 5 €\n\nLe seuil de 40 € se calcule sur vos produits avant remises : un code promo, la remise fidélité ou le parrainage ne vous font jamais perdre la livraison offerte. Le minimum de commande est de 10 € (après remises, hors frais de livraison). Les frais exacts s'affichent dans votre panier avant validation ; ils sont payés avec la commande, à la livraison."
+        a: "La livraison est OFFERTE, quel que soit le montant, si vous habitez dans une ville de nos points relais : Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre ou Saint-Nom-la-Bretèche.\n\nAilleurs dans les Yvelines, elle est OFFERTE dès 40 € de produits. En dessous, les frais dépendent du montant de vos produits :\n• moins de 25 € : 3 €\n• de 25 à 40 € : 1,50 €\n• dès 40 € : offerte\n\nLe seuil de 40 € se calcule sur vos produits avant remises : un code promo, la remise fidélité ou le parrainage ne vous font jamais perdre la livraison offerte. Le minimum de commande est de 10 € (après remises, hors frais de livraison). Les frais exacts s'affichent dans votre panier avant validation ; ils sont payés avec la commande, à la livraison."
       },
       {
         q: "Puis-je choisir un créneau horaire précis ?",
@@ -254,23 +254,23 @@ export default function AidePage() {
               <Gift className="w-5 h-5 shrink-0 mt-px" aria-hidden />
               <span>Ailleurs dans le 78 : offerte dès 40 € de produits</span>
             </p>
-            <p className="mb-2.5 text-sm font-bold text-olivier-doux">En dessous de 40 €, hors villes relais, selon la distance</p>
+            <p className="mb-2.5 text-sm font-bold text-olivier-doux">Hors villes relais, selon le montant de vos produits</p>
             <table className="w-full border-separate border-spacing-0 rounded-2xl overflow-hidden border border-[#E8DCCB] text-[15px] md:text-base">
               <tbody>
                 {[
-                  { distance: "Jusqu'à 3 km", prix: '3 €' },
-                  { distance: 'De 3 à 6 km', prix: '4 €' },
-                  { distance: 'Au-delà de 6 km', prix: '5 €' },
+                  { tranche: 'Moins de 25 €', prix: '3 €' },
+                  { tranche: 'De 25 à 40 €', prix: '1,50 €' },
+                  { tranche: 'Dès 40 €', prix: 'Offerte' },
                 ].map((palier, i) => (
-                  <tr key={palier.distance}>
-                    <th scope="row" className={`px-4 py-3 md:px-[18px] md:py-3.5 text-left font-semibold text-olivier-doux ${i < 2 ? 'border-b border-[#F0E7DA]' : ''}`}>{palier.distance}</th>
-                    <td className={`px-4 py-3 md:px-[18px] md:py-3.5 text-right text-[19px] font-black ${i < 2 ? 'border-b border-[#F0E7DA]' : ''}`}>{palier.prix}</td>
+                  <tr key={palier.tranche}>
+                    <th scope="row" className={`px-4 py-3 md:px-[18px] md:py-3.5 text-left font-semibold text-olivier-doux ${i < 2 ? 'border-b border-[#F0E7DA]' : ''}`}>{palier.tranche}</th>
+                    <td className={`px-4 py-3 md:px-[18px] md:py-3.5 text-right text-[19px] font-black ${i === 2 ? 'text-[#166534]' : ''} ${i < 2 ? 'border-b border-[#F0E7DA]' : ''}`}>{palier.prix}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
             <p className="mt-3 text-[13px] leading-normal text-olivier-gris">
-              Distance à vol d&apos;oiseau entre votre adresse et notre point relais le plus proche : Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre ou Saint-Nom-la-Bretèche.
+              Le montant exact des frais s&apos;affiche dans votre panier, avant la validation de la commande.
             </p>
           </div>
           <ul className="rounded-[20px] md:rounded-3xl bg-lin p-[18px] md:p-7 flex flex-col gap-3.5 md:gap-4 text-sm md:text-[15px] leading-normal text-olivier-doux">

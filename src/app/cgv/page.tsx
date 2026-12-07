@@ -36,7 +36,7 @@ export default function CGVPage() {
           <h1 className="titre text-[44px] md:text-[64px] text-olivier leading-none">
             Conditions<br /><span className="italic font-medium text-terre-cuite">Générales de Vente</span>
           </h1>
-          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 25 octobre 2026 — Applicables à toute commande passée sur soleiletsaveurs.fr</p>
+          <p className="text-olivier-gris text-sm font-semibold mt-3">Dernière mise à jour : 7 décembre 2026 — Applicables à toute commande passée sur soleiletsaveurs.fr</p>
         </div>
       </section>
 
@@ -102,16 +102,12 @@ export default function CGVPage() {
                 <span className="text-olivier font-extrabold text-xs">10,00 €</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-extrabold text-xs uppercase text-olivier">Frais de livraison — jusqu'à 3 km</span>
+                <span className="font-extrabold text-xs uppercase text-olivier">Frais de livraison — moins de 25 € d'achats</span>
                 <span className="text-brique font-extrabold text-xs">3,00 €</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-extrabold text-xs uppercase text-olivier">Frais de livraison — de 3 à 6 km</span>
-                <span className="text-brique font-extrabold text-xs">4,00 €</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="font-extrabold text-xs uppercase text-olivier">Frais de livraison — au-delà de 6 km</span>
-                <span className="text-brique font-extrabold text-xs">5,00 €</span>
+                <span className="font-extrabold text-xs uppercase text-olivier">Frais de livraison — de 25 à 40 € d'achats</span>
+                <span className="text-brique font-extrabold text-xs">1,50 €</span>
               </div>
               <div className="flex justify-between items-center">
                 <span className="font-extrabold text-xs uppercase text-olivier">Livraison gratuite dès</span>
@@ -119,7 +115,7 @@ export default function CGVPage() {
               </div>
             </div>
             <p className="text-olivier-doux font-medium leading-relaxed mt-4">
-              La livraison est offerte pour toute adresse située à Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre ou Saint-Nom-la-Bretèche, communes des points relais Soleil et Saveurs. Ailleurs dans les Yvelines, les frais dépendent de la distance entre l'adresse de livraison et le point relais le plus proche : 3,00 € jusqu'à 3 km, 4,00 € jusqu'à 6 km, 5,00 € au-delà ; ils sont offerts lorsque le montant des produits atteint 40,00 €, avant application des éventuelles remises. Le montant exact des frais est affiché dans le panier avant la validation de la commande. Le montant minimum de commande est de 10,00 €, après remises.
+              La livraison est offerte pour toute adresse située à Chatou, Croissy-sur-Seine, Mareil-sur-Mauldre ou Saint-Nom-la-Bretèche, communes des points relais Soleil et Saveurs. Ailleurs dans les Yvelines, les frais dépendent du montant des produits, avant application des éventuelles remises : 3,00 € en dessous de 25,00 €, 1,50 € de 25,00 € à 40,00 €, et ils sont offerts dès 40,00 €. Le montant exact des frais est affiché dans le panier avant la validation de la commande. Le montant minimum de commande est de 10,00 €, après remises.
             </p>
             <p className="text-olivier-doux font-medium leading-relaxed mt-4">
               Soleil et Saveurs se réserve le droit de modifier ses prix à tout moment. Les prix applicables sont ceux affichés au moment de la validation de la commande.
