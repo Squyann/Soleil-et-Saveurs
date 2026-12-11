@@ -48,12 +48,12 @@ BEGIN
     E'  v_ville_relais boolean := false;\n  v_filleul record;\nBEGIN');
   v_nouv := replace(v_nouv,
     E'  v_points := floor(v_total_apres);\n',
-    E'  -- Parrainage : à la 1re commande du filleul, son parrain reçoit aussi son bon de -10 %\n'
-    E'  SELECT referral_pending, referred_by INTO v_filleul FROM profiles WHERE user_id = v_uid FOR UPDATE;\n'
-    E'  IF coalesce(v_filleul.referral_pending, false) AND v_filleul.referred_by IS NOT NULL\n'
-    E'     AND v_filleul.referred_by <> v_uid THEN\n'
-    E'    UPDATE profiles SET has_referral_discount = true WHERE user_id = v_filleul.referred_by;\n'
-    E'  END IF;\n\n'
+    E'  -- Parrainage : à la 1re commande du filleul, son parrain reçoit aussi son bon de -10 %\n' ||
+    E'  SELECT referral_pending, referred_by INTO v_filleul FROM profiles WHERE user_id = v_uid FOR UPDATE;\n' ||
+    E'  IF coalesce(v_filleul.referral_pending, false) AND v_filleul.referred_by IS NOT NULL\n' ||
+    E'     AND v_filleul.referred_by <> v_uid THEN\n' ||
+    E'    UPDATE profiles SET has_referral_discount = true WHERE user_id = v_filleul.referred_by;\n' ||
+    E'  END IF;\n\n' ||
     E'  v_points := floor(v_total_apres);\n');
 
   IF v_nouv = v_def OR (length(v_nouv) - length(v_def)) < 300 THEN
