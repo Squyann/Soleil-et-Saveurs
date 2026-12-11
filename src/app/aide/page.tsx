@@ -56,6 +56,14 @@ const FAQ_CATEGORIES = [
         a: "C'est automatique : chaque euro de commande (hors frais de livraison, après remises) vous rapporte 1 point. Dès 100 points, vous pouvez activer une remise de -10 % dans le panier ; l'utiliser consomme la totalité de vos points. La remise fidélité ne se cumule ni avec le parrainage ni avec un code promo. Votre solde est visible dans votre espace client."
       },
       {
+        q: "Comment fonctionne le parrainage ?",
+        a: "Votre code de parrainage personnel se trouve dans votre espace client. Partagez-le : la personne que vous parrainez le saisit en créant son compte. Dès sa 1re commande, vous recevez chacun un bon de -10 %, à activer dans le panier sur une prochaine commande. Le bon s'utilise une seule fois."
+      },
+      {
+        q: "Puis-je cumuler plusieurs remises ?",
+        a: "Non : une seule remise par commande, au choix entre un code promo, la remise fidélité ou votre bon parrainage. Vous choisissez dans le panier celle qui vous convient ; les autres restent disponibles pour une prochaine commande. Les remises ne vous font jamais perdre la livraison offerte."
+      },
+      {
         q: "Puis-je modifier mon adresse après avoir passé une commande ?",
         a: "Contactez-nous au plus vite sur WhatsApp : tant que la commande n'est pas partie en livraison, nous la modifions pour vous. L'onglet « Adresses » de votre espace client sert à mettre à jour l'adresse utilisée pour vos prochaines commandes."
       },

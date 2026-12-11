@@ -817,7 +817,10 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
 
                   {user && ((dbProfile?.loyalty_points ?? 0) >= 100 || (dbProfile?.has_referral_discount && !dbProfile?.referral_pending)) && (
                     <>
-                      <h3 className="text-[17px] font-extrabold">Remises disponibles</h3>
+                      <div>
+                        <h3 className="text-[17px] font-extrabold">Remises disponibles</h3>
+                        <p className="text-[12.5px] font-semibold text-olivier-gris">Une seule remise par commande</p>
+                      </div>
                       {(dbProfile?.loyalty_points ?? 0) >= 100 && (
                         <label className={`flex items-center gap-3 min-h-14 px-3 py-2.5 rounded-[14px] border-[1.5px] transition-colors ${applyLoyalty ? 'border-[#166534] bg-[#ECF7EF]' : 'border-[#E0D3C0]'} ${codeStatut === 'valid' || applyReferral ? 'opacity-50' : 'cursor-pointer'}`}>
                           <input
