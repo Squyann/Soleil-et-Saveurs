@@ -12,21 +12,35 @@ export function libelleContenance(c: Contenance | null | undefined): string {
   return `${nombre} ${c.contenance_unite}`;
 }
 
-// Unités de vente au masculin (« au sachet », « au filet »), les autres au féminin
-const UNITES_MASCULINES = ['sachet', 'filet'];
+// Unités de vente au masculin (« au sachet », « au filet », « au lot »), les autres au féminin
+export const UNITES_MASCULINES = ['sachet', 'filet', 'lot'];
+
+// « le kg », « la pièce », « la botte », « le sachet », « le lot » (après un prix)
+export function leLaUnite(unite: string | null | undefined): string {
+  if (unite === 'g' || unite === 'kg') return 'le kg';
+  const u = unite || 'pièce';
+  return UNITES_MASCULINES.includes(u) ? `le ${u}` : `la ${u}`;
+}
 
 // Unité de vente en toutes lettres : « à la pièce », « au kg », « au poids »,
-// « au sachet de 1 kg », « à la barquette de 500 g »…
+// « au sachet de 1 kg », « à la barquette de 500 g », « par lot de 3 »…
 export function libelleUnite(unite: string | null | undefined, contenu?: Contenance | null): string {
   if (unite === 'g') return 'au poids';
   if (unite === 'kg') return 'au kg';
   const u = unite || 'pièce';
+  // Lot : « par lot de 3 » (pièces) ou « par lot de 500 g »
+  const nbPieces = contenu?.contenance_unite === 'pièces' ? Number(contenu.contenance) : 0;
+  if (u === 'lot' || (u === 'pièce' && nbPieces > 0)) {
+    if (nbPieces > 0) return `par lot de ${String(nbPieces).replace('.', ',')}`;
+    const c = libelleContenance(contenu);
+    return c ? `par lot de ${c}` : 'au lot';
+  }
   const base = UNITES_MASCULINES.includes(u) ? `au ${u}` : `à la ${u}`;
   const c = libelleContenance(contenu);
   return c ? `${base} de ${c}` : base;
 }
 
-const PLURIELS: Record<string, string> = { pièce: 'pièces', botte: 'bottes', barquette: 'barquettes', sachet: 'sachets', filet: 'filets' };
+const PLURIELS: Record<string, string> = { pièce: 'pièces', botte: 'bottes', barquette: 'barquettes', sachet: 'sachets', filet: 'filets', lot: 'lots' };
 
 // Quantité en toutes lettres : « 2 pièces », « 1,5 kg », « 300 g »
 export function libelleQuantite(produit: { unite?: string | null }, q: number): string {

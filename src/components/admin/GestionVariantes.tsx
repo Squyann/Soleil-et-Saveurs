@@ -483,7 +483,7 @@ export default function GestionVariantes({
             <p className="text-[10px] font-bold text-slate-400 leading-relaxed">Vous aviez créé deux fiches (ex. « Ananas doux » et « Ananas doux préparé ») ? Choisissez l’autre fiche : elle devient une variante de celui-ci et son ancienne fiche est simplement désactivée.</p>
             <div className="flex gap-2">
               <select value={aImporter} onChange={e => setAImporter(e.target.value)} className="flex-1 min-w-0 p-2.5 bg-slate-50 rounded-lg text-xs font-bold border-none">
-                <option value="">Choisir un produit ({produit.unite === 'g' ? 'vendu au gramme' : `vendu ${produit.unite === 'kg' ? 'au kg' : `à la ${produit.unite || 'pièce'}`}`})…</option>
+                <option value="">Choisir un produit ({produit.unite === 'g' ? 'vendu au gramme' : `vendu ${libelleUnite(produit.unite)}`})…</option>
                 {candidatsImport.map(p => (
                   <option key={p.id} value={p.id}>{p.name.trim()} — {Number(p.price).toFixed(2)}€{p.actif === false ? ' (désactivé)' : ''}</option>
                 ))}
