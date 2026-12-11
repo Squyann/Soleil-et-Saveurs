@@ -622,7 +622,7 @@ export default function Home() {
           {[
             { titre: 'Bienvenue', texte: '-10 % sur votre 1re commande avec le code', code: 'SOLEIL78', fond: 'bg-terre-cuite text-white' },
             { titre: 'Fidélité', texte: 'Chaque euro de commande vous rapporte 1 point. Dès 100 points, activez une remise de -10 % dans le panier.', fond: 'bg-olivier text-lin' },
-            { titre: 'Parrainage', texte: 'Votre parrain reçoit -10 % sur sa prochaine commande, et vous -10 % sur votre 2e commande.', fond: 'bg-[#15803D] text-white' },
+            { titre: 'Parrainage', texte: 'À votre 1re commande, votre parrain et vous recevez chacun un bon de -10 % pour une prochaine commande.', fond: 'bg-[#15803D] text-white' },
           ].map(a => (
             <div key={a.titre} className="shrink-0 snap-start w-[300px] lg:w-auto flex bg-white rounded-[22px] lg:rounded-3xl border border-[#E8DCCB] overflow-hidden">
               <div className={`shrink-0 w-[88px] lg:w-28 flex items-center justify-center border-r-2 border-dashed border-lin ${a.fond}`}>

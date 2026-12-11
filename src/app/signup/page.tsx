@@ -239,7 +239,7 @@ export default function SignupPage() {
             <Gift className={iconeChamp} aria-hidden />
             <input id="inscription-parrainage" type="text" autoComplete="off" maxLength={40} placeholder="Ex. : ABC12345" value={referralCodeInput} onChange={(e) => setReferralCodeInput(e.target.value.toUpperCase())} className={`${champAvecIcone} uppercase`} />
           </div>
-          <p className="mt-1.5 text-[13px] leading-snug font-semibold text-olivier-gris">Votre parrain reçoit -10 % sur sa prochaine commande, et vous -10 % sur votre 2e commande</p>
+          <p className="mt-1.5 text-[13px] leading-snug font-semibold text-olivier-gris">À votre 1re commande, votre parrain et vous recevez chacun un bon de -10 % pour une prochaine commande</p>
         </div>
 
         <label className="flex items-start gap-3 cursor-pointer">

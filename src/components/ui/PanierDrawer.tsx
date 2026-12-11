@@ -810,7 +810,7 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
                       <Gift className="w-5 h-5 shrink-0" aria-hidden />
                       <div>
                         <p className="text-sm font-extrabold">Bon parrainage -10 % en attente</p>
-                        <p className="text-[12.5px] font-semibold">Validez cette commande pour débloquer votre bon</p>
+                        <p className="text-[12.5px] font-semibold">Validez cette commande : votre parrain et vous recevrez chacun votre bon</p>
                       </div>
                     </div>
                   )}
