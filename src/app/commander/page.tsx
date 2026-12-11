@@ -8,7 +8,7 @@ import { estEnPromo, etiquettesPromo } from '@/lib/promos';
 import { getStep, getMin, formatQuantite, uniteAffichee, stockDisponible, stockMaxLigne, ligneDepuisProduit, ajouterUnPas, retirerUnPas, lirePanier, calculerPanier } from '@/lib/panier';
 import { variantesActives, prixVariante, imageVariante, nomVariante, libelleCourt, variantesCumulables, produitPourVariante, slugVariante } from '@/lib/variantes';
 import { prochainePromo } from '@/lib/prix';
-import { formatPrix, libelleUnite, libelleQuantite } from '@/lib/format';
+import { formatPrix, leLaUnite, libelleUnite, libelleQuantite } from '@/lib/format';
 import { CLE_FILTRE, CLE_RECHERCHE, CLE_DEFILEMENT, lireSession, ecrireSession } from '@/lib/catalogue';
 import ChoixVariantes, { PanneauVariantes } from '@/components/ChoixVariantes';
 import ImageFondu from '@/components/ImageFondu';
@@ -347,7 +347,7 @@ export default function CommanderPage() {
               const message: { texte: string; ton: 'orange' | 'vert' | 'neutre' } | null =
                 suggestion ? { texte: `${suggestion.texte}${productVariants.length > 0 && variantesCumulables(product) ? ' (toutes variétés)' : ''}`, ton: 'orange' }
                 : economiePanier > 0.005 ? { texte: `Promo appliquée : -${formatPrix(economiePanier)}`, ton: 'vert' }
-                : offre ? { texte: offre.cle === 'degressif' ? `${offre.texte} ${pv.unite === 'g' || pv.unite === 'kg' ? 'le kg' : `la ${pv.unite || 'pièce'}`}` : offre.texte, ton: 'orange' }
+                : offre ? { texte: offre.cle === 'degressif' ? `${offre.texte} ${leLaUnite(pv.unite)}` : offre.texte, ton: 'orange' }
                 : pv.unite === 'g' ? { texte: `Par tranche de ${libelleQuantite(pv, pas)}`, ton: 'neutre' }
                 : null;
 

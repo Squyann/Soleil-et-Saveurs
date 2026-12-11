@@ -14,6 +14,7 @@ export const UNITES: { valeur: string; libelle: string }[] = [
   { valeur: 'barquette', libelle: 'barquette' },
   { valeur: 'sachet', libelle: 'sachet' },
   { valeur: 'filet', libelle: 'filet' },
+  { valeur: 'lot', libelle: 'lot (plusieurs pièces)' },
 ];
 
 // Unités du contenu d'un conditionnement (ex. sachet de 1 kg, barquette de 500 g)

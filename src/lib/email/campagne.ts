@@ -1,6 +1,6 @@
 // Campagnes e-mail : blocs de contenu, nettoyage du texte mis en forme et
 // rendu HTML (même rendu pour l'aperçu de l'éditeur, le test et l'envoi).
-import { formatPrix } from '@/lib/format';
+import { formatPrix, leLaUnite } from '@/lib/format';
 import { bouton, COULEURS as C, coquille, echapper, VENDEUR_PIED } from './gabarit';
 
 export type Alignement = 'gauche' | 'centre';
@@ -210,6 +210,6 @@ export function blocsDeDepart(): Bloc[] {
 // Produit du catalogue → carte affichée dans un bloc « Produits »
 export function produitMail(p: { id: string; name: string; price: number; promotion?: number | null; unite?: string | null; image_url?: string | null }): ProduitMail {
   const pu = Number(p.price) * (1 - (Number(p.promotion) || 0) / 100);
-  const unite = p.unite === 'g' || p.unite === 'kg' ? 'le kg' : `la ${p.unite || 'pièce'}`;
+  const unite = leLaUnite(p.unite);
   return { id: String(p.id), nom: String(p.name).trim(), prix: `${formatPrix(pu)} ${unite}`, image: p.image_url || null, lien: '/commander' };
 }

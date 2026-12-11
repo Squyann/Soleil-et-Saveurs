@@ -2,7 +2,7 @@
 // nouvelle commande (boutique), commande livrée avec sa facture (client) et
 // commande annulée (client).
 // Tout le contenu est relu dans la base par les routes /api/notify-*.
-import { libelleQuantite } from '@/lib/format';
+import { leLaUnite, libelleQuantite } from '@/lib/format';
 import {
   bouton, COULEURS as C, coquille, dateLivraison, echapper, encadre, intertitre, ligneArticle,
   paragraphe, piedTransactionnel, prix, reperes, surtitre, tableauArticles, titre, totaux, urlAbsolue, urlSite,
@@ -67,7 +67,7 @@ function prenom(nom: string | null): string {
 function libellePrixUnitaire(l: LigneCommande): string {
   const pu = prix(l.prixUnitaire != null ? n(l.prixUnitaire) : n(l.price));
   if (l.unite === 'g' || l.unite === 'kg') return `${pu} le kg`;
-  return `${pu} ${l.unite === 'pièce' || !l.unite ? 'la pièce' : `la ${echapper(l.unite)}`}`;
+  return `${pu} ${echapper(leLaUnite(l.unite))}`;
 }
 
 function badge(l: LigneCommande): string | undefined {
