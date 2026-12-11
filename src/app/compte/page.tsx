@@ -511,7 +511,7 @@ export default function ComptePage() {
               {/* CARTE PARRAINAGE */}
               <section className={`${carte} p-6 md:p-7`}>
                 <p className={`${SURTITRE} mb-2 inline-flex items-center gap-2`}><Gift className="w-4 h-4" aria-hidden />Parrainage</p>
-                <p className="mb-4 text-[15px] md:text-base leading-normal text-olivier-doux">Partagez votre code — vous gagnez tous les deux -10 %</p>
+                <p className="mb-4 text-[15px] md:text-base leading-normal text-olivier-doux">Partagez votre code : dès la 1re commande de votre filleul, vous recevez tous les deux un bon de -10 %</p>
                 <div className="flex items-center gap-2.5">
                   <p className="flex-1 min-w-0 h-[54px] px-[18px] rounded-[15px] border-[1.5px] border-dashed border-brique flex items-center text-lg md:text-xl font-extrabold tracking-[0.14em] text-brique truncate">{dbProfile?.referral_code ?? '—'}</p>
                   <button
