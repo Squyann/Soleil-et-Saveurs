@@ -367,8 +367,9 @@ export default function CommanderPage() {
                         <span className="absolute inset-0 flex items-center justify-center bg-lin text-[#C9BBAA]"><ShoppingBasket className="w-10 h-10" aria-hidden /></span>
                       )}
                       {slug && (
-                        <span className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 bg-white/90 backdrop-blur-sm text-olivier text-[11px] sm:text-xs font-bold px-2 py-1 rounded-full shadow-sm flex items-center gap-1 group-hover:bg-olivier group-hover:text-lin transition-colors">
-                          <BookOpen className="w-3 h-3" aria-hidden /> Voir la fiche
+                        // Téléphone : simple pastille ronde pour laisser voir la photo (toute la photo ouvre la fiche)
+                        <span className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 w-7 h-7 sm:w-auto sm:h-auto bg-white/90 backdrop-blur-sm text-olivier text-xs font-bold sm:px-2 sm:py-1 rounded-full shadow-sm flex items-center justify-center gap-1 group-hover:bg-olivier group-hover:text-lin transition-colors">
+                          <BookOpen className="w-3.5 h-3.5 sm:w-3 sm:h-3" aria-hidden /><span className="sr-only sm:not-sr-only">Voir la fiche</span>
                         </span>
                       )}
                     </LienFiche>
@@ -377,16 +378,29 @@ export default function CommanderPage() {
                     <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-col items-start gap-1 pointer-events-none">
                       {epuise ? (
                         <span className="px-2 py-1 sm:px-2.5 rounded-full bg-olivier-doux text-white text-[11px] sm:text-[13px] font-extrabold">Épuisé</span>
-                      ) : etiquettes.map(e => (
-                        <span
-                          key={e.cle}
-                          className={`px-2 py-1 sm:px-2.5 rounded-full text-white text-[11px] sm:text-[13px] font-extrabold ${
-                            e.cle === 'offertes' ? 'bg-[#166534]' : e.cle === 'lot' ? 'bg-olivier' : 'bg-brique'}`}
-                        >
-                          <span className="sm:hidden">{e.court}</span>
-                          <span className="hidden sm:inline">{e.texte}</span>
-                        </span>
-                      ))}
+                      ) : (
+                        <>
+                          {/* Téléphone : une seule petite étiquette (le détail de l'offre est écrit sous le nom) */}
+                          {etiquettes.length > 0 && (() => {
+                            const e = etiquettes.find(x => x.cle === 'remise') ?? etiquettes[0];
+                            return (
+                              <span className={`sm:hidden flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-white text-[10.5px] font-extrabold leading-tight ${
+                                e.cle === 'offertes' ? 'bg-[#166534]' : e.cle === 'lot' ? 'bg-olivier' : 'bg-brique'}`}>
+                                {e.cle === 'remise' ? e.court : <><Flame className="w-3 h-3" aria-hidden />Promo</>}
+                              </span>
+                            );
+                          })()}
+                          {etiquettes.map(e => (
+                            <span
+                              key={e.cle}
+                              className={`hidden sm:inline px-2.5 py-1 rounded-full text-white text-[13px] font-extrabold ${
+                                e.cle === 'offertes' ? 'bg-[#166534]' : e.cle === 'lot' ? 'bg-olivier' : 'bg-brique'}`}
+                            >
+                              {e.texte}
+                            </span>
+                          ))}
+                        </>
+                      )}
                     </div>
 
                     {qteLigne > 0 && (
