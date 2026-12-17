@@ -141,13 +141,15 @@ export default function SignupPage() {
     setLoading(true);
     setError(null);
 
-    const cleanReferral = referralCodeInput.trim().toUpperCase();
+    // Même règle que la base : la lettre O vaut zéro, I et L valent 1, espaces
+    // et tirets ignorés (les codes ne contiennent que des chiffres et A à F)
+    const cleanReferral = referralCodeInput.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1');
 
     try {
       if (cleanReferral) {
         const { data: refValide } = await supabase.rpc('referral_code_valide', { p_code: cleanReferral });
         if (!refValide) {
-          afficherErreur("Code de parrainage invalide.");
+          afficherErreur("Ce code de parrainage n'existe pas. Vérifiez-le auprès de votre parrain, ou laissez la case vide pour continuer.");
           setLoading(false);
           return;
         }
