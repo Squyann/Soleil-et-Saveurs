@@ -86,7 +86,9 @@ function montants(cmd: CommandeEmail) {
   const total = n(cmd.total);
   const remise = Math.max(Math.round((produits + frais - total) * 100) / 100, 0);
   const lignesTotaux: { libelle: string; montant: string; vert?: boolean }[] = [{ libelle: 'Produits', montant: prix(produits) }];
-  if (remise >= 0.01) {
+  // Sans code promo, un écart de quelques centimes ne vient que de l'arrondi
+  // des lignes : les remises fidélité / parrainage font 10 %
+  if (cmd.code_promo ? remise >= 0.01 : remise >= 0.1) {
     lignesTotaux.push(cmd.code_promo
       ? { libelle: `Code promo ${echapper(cmd.code_promo)}${cmd.remise_code_pct ? ` (−${cmd.remise_code_pct}&nbsp;%)` : ''}`, montant: `−${prix(remise)}`, vert: true }
       : { libelle: 'Remise fidélité ou parrainage', montant: `−${prix(remise)}`, vert: true });

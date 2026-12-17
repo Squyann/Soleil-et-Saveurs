@@ -134,16 +134,15 @@ export default function ComptePage() {
     const meta = currentUser.user_metadata || {};
     if (!meta.referral_code_used || meta.referral_processed === true) return;
 
-    const { data: success } = await supabase.rpc('process_referral_for_self', {
+    // Le parrainage est normalement déjà enregistré à l'inscription (base) :
+    // cet appel ne sert plus que de rattrapage, une seule fois
+    const { data: success, error } = await supabase.rpc('process_referral_for_self', {
       p_referral_code: meta.referral_code_used,
     });
-
-    if (success) {
-      await supabase.auth.updateUser({ data: { referral_processed: true } });
-      // Le bon du parrainé est en attente : il s'activera après sa première commande
-      // (activation faite côté serveur dans process_referral_for_self)
-      await loadDBProfile(currentUser.id);
-    }
+    if (error) return;
+    await supabase.auth.updateUser({ data: { referral_processed: true } });
+    // Bons en attente : ils s'activeront à la première commande (creer_commande)
+    if (success) await loadDBProfile(currentUser.id);
   };
 
   // --- COMMANDES SUPABASE ---

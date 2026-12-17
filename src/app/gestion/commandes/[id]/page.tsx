@@ -86,6 +86,9 @@ export default function FicheCommande() {
   const frais = Number(c.frais_livraison) || 0;
   const total = Number(c.total) || 0;
   const remise = Math.round((sommeLignes + frais - total) * 100) / 100;
+  // Sans code promo, un écart de quelques centimes ne vient que de l'arrondi des
+  // lignes (anciennes commandes) : les remises fidélité / parrainage font 10 %
+  const remiseReelle = c.code_promo ? remise > 0.009 : remise >= 0.1;
   const occupee = enCours === c.id;
   const recu = new Date(c.created_at);
   const wa = lienWhatsApp(c.telephone_client);
@@ -166,7 +169,7 @@ export default function FicheCommande() {
           </button>
         )}
         <div className="mt-2 space-y-1 border-t border-[#E3D6C4] pt-3 text-[13.5px]">
-          {remise > 0.009 && <p className="flex justify-between"><span>{c.code_promo ? `Code ${c.code_promo}${c.remise_code_pct ? ` · −${c.remise_code_pct} %` : ''}` : 'Remises'}</span><span>−{formatPrix(remise)}</span></p>}
+          {remiseReelle && <p className="flex justify-between"><span>{c.code_promo ? `Code ${c.code_promo}${c.remise_code_pct ? ` · −${c.remise_code_pct} %` : ''}` : 'Remises'}</span><span>−{formatPrix(remise)}</span></p>}
           <p className="flex justify-between"><span>Livraison</span><span>{frais > 0 ? formatPrix(frais) : 'offerte'}</span></p>
           <p className="flex justify-between text-[17px] font-extrabold"><span>{c.methode_paiement ? `Total · ${c.methode_paiement}` : 'Total · paiement à la livraison'}</span><span>{formatPrix(total)}</span></p>
         </div>

@@ -46,6 +46,11 @@ export type ResultatGroupe = {
   offerts: number;
 };
 
+// Montant arrondi au centime (au plus proche, comme la base) : chaque ligne est
+// arrondie avant d'être additionnée, le total est donc la somme des lignes
+// affichées. toFixed(6) efface les écarts du calcul en virgule flottante.
+export const auCentime = (x: number) => Math.round(Number((x * 100).toFixed(6))) / 100;
+
 export function calculerGroupe(p: ProduitPrix, lignes: LigneGroupe[]): ResultatGroupe {
   const auGramme = p.unite === 'g';
   const eff = (q: number) => (auGramme ? q / 1000 : q);
@@ -56,7 +61,7 @@ export function calculerGroupe(p: ProduitPrix, lignes: LigneGroupe[]): ResultatG
   const pct = Number(p.promotion) || 0;
 
   const resultats: ResultatLigne[] = lignes.map(l => ({
-    prixUnitaire: l.prixBase, total: 0, totalSansPromo: eff(l.qte) * l.prixBase, offerts: 0,
+    prixUnitaire: l.prixBase, total: 0, totalSansPromo: auCentime(eff(l.qte) * l.prixBase), offerts: 0,
   }));
 
   const degressifActif = seuilDegressif > 0 && prixPromo > 0 && eff(qteTotale) >= seuilDegressif;
@@ -67,7 +72,7 @@ export function calculerGroupe(p: ProduitPrix, lignes: LigneGroupe[]): ResultatG
     lignes.forEach((l, i) => {
       const unit = l.prixBase === prixParent ? prixPromo : Math.max(l.prixBase - ecart, 0);
       resultats[i].prixUnitaire = unit;
-      resultats[i].total = eff(l.qte) * unit;
+      resultats[i].total = auCentime(eff(l.qte) * unit);
     });
   } else {
     lignes.forEach((l, i) => {
@@ -98,7 +103,7 @@ export function calculerGroupe(p: ProduitPrix, lignes: LigneGroupe[]): ResultatG
       });
 
     lignes.forEach((l, i) => {
-      resultats[i].total = eff(l.qte - resultats[i].offerts) * resultats[i].prixUnitaire;
+      resultats[i].total = auCentime(eff(l.qte - resultats[i].offerts) * resultats[i].prixUnitaire);
     });
   }
 
