@@ -173,7 +173,7 @@ export default function CGVPage() {
               <Etape n={2}>sélectionne les produits et les ajoute au panier ;</Etape>
               <Etape n={3}>renseigne l&apos;adresse de livraison (obligatoirement dans le 78) et choisit une date de livraison parmi celles proposées ;</Etape>
               <Etape n={4}>vérifie le récapitulatif affiché dans le panier : articles, quantités, remise éventuelle, frais de livraison, total, adresse et date ;</Etape>
-              <Etape n={5}>valide sa commande en cliquant sur le bouton « Commander avec obligation de paiement ».</Etape>
+              <Etape n={5}>valide sa commande en cliquant sur le bouton « Confirmer la commande ».</Etape>
             </ol>
             <p className={`${texte} mt-4`}>
               <strong className="text-olivier">Corriger une erreur :</strong> jusqu&apos;à la validation, le Client peut modifier les quantités, retirer un article, changer d&apos;adresse ou de date, ou revenir aux étapes précédentes. Après la validation, il peut nous contacter par WhatsApp ou par e-mail : tant que la commande n&apos;est pas partie en livraison, nous la modifions.
