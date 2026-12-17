@@ -2,7 +2,7 @@
 // Accueil : l'essentiel du jour, mis à jour en direct
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ChevronRight, Route } from 'lucide-react';
+import { ChevronRight, Mail, Route } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { formatPrix } from '@/lib/format';
 import { statutNormalise, type Statut } from '@/lib/gestion/statuts';
@@ -24,7 +24,7 @@ type Ligne = {
 const CLE = 'accueil';
 
 export default function Accueil() {
-  const { role, prenom, peut } = useGestion();
+  const { role, prenom, peut, messagesNonLus } = useGestion();
   // Écran affiché seulement après lecture de la session (jamais côté serveur) :
   // la dernière copie s'affiche tout de suite, puis le serveur la remplace.
   const [lignes, setLignes] = useState<Ligne[] | null>(() => lireMemoire<Ligne[]>(CLE)?.valeur ?? null);
@@ -79,6 +79,17 @@ export default function Accueil() {
     <>
       <EnTete titre={prenom ? `Bonjour ${prenom}` : 'Bonjour'} sousTitre={`${date.charAt(0).toUpperCase()}${date.slice(1)} · ${role ? LIBELLE_ROLE[role] : ''}`} />
       <DonneesDu le={le} />
+
+      {role === 'admin' && messagesNonLus > 0 && (
+        <Link href="/gestion/messages" className="mb-3 flex min-h-[56px] items-center gap-3 rounded-2xl border border-terre-cuite bg-[#F8EADF] px-4 active:opacity-90">
+          <Mail className="h-6 w-6 flex-none text-terre-cuite" aria-hidden="true" />
+          <span className="min-w-0 flex-1">
+            <b className="block text-[15.5px]">{messagesNonLus} message{messagesNonLus > 1 ? 's' : ''} non lu{messagesNonLus > 1 ? 's' : ''}</b>
+            <span className="text-[12.5px] text-olivier-gris">formulaire de contact du site</span>
+          </span>
+          <ChevronRight className="h-5 w-5 flex-none text-olivier-pale" aria-hidden="true" />
+        </Link>
+      )}
 
       {erreur && !lignes ? (
         <Carte><p className="text-[14px]">Impossible de charger les commandes. Vérifiez la connexion.</p></Carte>

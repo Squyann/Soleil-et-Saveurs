@@ -9,7 +9,7 @@ import { Carte, EnTete } from '@/components/gestion/Elements';
 import { ReglagesNotifications, ReglageVerrou } from '@/components/gestion/Reglages';
 
 export default function Plus() {
-  const { session, role, peut, installation, miseAJour, deconnecter, enCours, notifier } = useGestion();
+  const { session, role, peut, installation, miseAJour, deconnecter, enCours, notifier, messagesNonLus } = useGestion();
   const [ios, setIos] = useState(false);
   const [verification, setVerification] = useState(false);
   const [confirmerPartout, setConfirmerPartout] = useState(false);
@@ -31,7 +31,8 @@ export default function Plus() {
     }
   }
 
-  const outils = [
+  const outils: { href: string; libelle: string; detail: string; pastille?: number }[] = [
+    ...(role === 'admin' ? [{ href: '/gestion/messages', libelle: 'Messages', detail: 'formulaire de contact du site', pastille: messagesNonLus }] : []),
     ...(peut('clients') ? [{ href: '/gestion/factures', libelle: 'Factures pros', detail: 'factures, bons de livraison, avoirs' }] : []),
     ...(peut('promos') ? [{ href: '/gestion/codes-promo', libelle: 'Codes promo', detail: 'activer, désactiver, créer' }] : []),
     // L'admin du site est réservée à l'administrateur
@@ -47,6 +48,11 @@ export default function Plus() {
           {outils.map((o) => (
             <Link key={o.libelle} href={o.href} className="flex min-h-[60px] items-center gap-3 border-b border-[#F0E7DA] px-4 py-3 last:border-0">
               <span className="flex-1"><b className="block text-[15px]">{o.libelle}</b><span className="text-[12.5px] text-olivier-gris">{o.detail}</span></span>
+              {!!o.pastille && o.pastille > 0 && (
+                <span className="min-w-[24px] rounded-full bg-terre-cuite px-2 text-center text-[12px] font-extrabold leading-6 text-white">
+                  {o.pastille > 99 ? '99+' : o.pastille}<span className="sr-only"> non lus</span>
+                </span>
+              )}
               <ChevronRight className="h-5 w-5 text-olivier-pale" aria-hidden="true" />
             </Link>
           ))}
