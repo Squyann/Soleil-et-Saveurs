@@ -13,7 +13,9 @@
 //  POST { action: 'test' }          notification d'essai sur ses appareils
 //  POST { action: 'rappels' }       tâche planifiée (toutes les 15 min,
 //                                   en-tête x-rappels) : commandes à
-//                                   confirmer depuis 2 h, résumé du soir à 19 h
+//                                   confirmer depuis 2 h, résumé du soir à 19 h,
+//                                   nouveaux messages du formulaire de contact
+//                                   (aussi appelé dès l'arrivée d'un message)
 //
 // Une seule notification par événement (table notifications_envoyees),
 // réglages de chacun respectés, heures calmes de 22 h à 7 h (sauf nouvelle
@@ -50,7 +52,7 @@ async function clesVapid(): Promise<CleVapid> {
   return (vapid = { publique: finale!.publique, privee: finale!.privee });
 }
 
-type Evenement = 'nouvelle_commande' | 'annulation' | 'stock_bas' | 'non_confirmee' | 'resume_soir' | 'test';
+type Evenement = 'nouvelle_commande' | 'annulation' | 'stock_bas' | 'non_confirmee' | 'resume_soir' | 'message' | 'test';
 type Message = { titre: string; texte: string; url: string; cle: string };
 
 // Heure de Paris (0 à 23), lue par élément : le format affiché (« 10 h ») varie
@@ -88,6 +90,8 @@ async function destinataires(evenement: Evenement, options: { seulement?: string
     if (evenement === 'stock_bas' && (p.stock_bas === false || !['admin', 'gerant'].includes(role))) return false;
     if (evenement === 'non_confirmee' && p.non_confirmee === false) return false;
     if (evenement === 'resume_soir' && p.resume_soir !== true) return false;
+    // Messages de contact : lisibles par l'administrateur seulement
+    if (evenement === 'message' && role !== 'admin') return false;
     if (calme && p.heures_calmes !== false && !options.urgent) return false;
     return true;
   });
@@ -137,6 +141,23 @@ async function rappels() {
       n++;
     }
     r.a_confirmer = n;
+
+    // Messages du formulaire de contact pas encore signalés (3 derniers jours) :
+    // une seule notification, même s'il en arrive plusieurs à la fois
+    const { data: messages } = await admin.from('messages').select('id, nom, message')
+      .eq('lu', false).gt('created_at', depuis).order('created_at', { ascending: false }).limit(20);
+    const nouveaux: { id: string; nom: string | null; message: string | null }[] = [];
+    for (const m of messages ?? []) if (await premiereFois(`message-${m.id}`)) nouveaux.push(m);
+    if (nouveaux.length) {
+      const m = nouveaux[0];
+      const apercu = String(m.message ?? '').replace(/\s+/g, ' ').trim();
+      r.messages = await diffuser('message', {
+        titre: nouveaux.length > 1 ? `${nouveaux.length} nouveaux messages` : `Nouveau message${m.nom ? ` de ${String(m.nom).slice(0, 60)}` : ''}`,
+        texte: nouveaux.length > 1 ? 'Formulaire de contact du site' : apercu.length > 140 ? `${apercu.slice(0, 140)}…` : apercu,
+        url: '/gestion/messages',
+        cle: `message-${m.id}`,
+      });
+    }
   }
   // Résumé du soir, à 19 h : les commandes du lendemain
   if (heure === 19 && (await premiereFois(`resume-${jourParis()}`))) {

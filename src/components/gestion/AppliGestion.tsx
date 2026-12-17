@@ -18,7 +18,7 @@ import Bandeaux, { type Message } from './Bandeaux';
 import EcranVerrou from './EcranVerrou';
 import { verrouActif } from '@/lib/gestion/verrou';
 
-export type TableSuivie = 'commandes' | 'commandes_journal' | 'products' | 'product_variants' | 'codes_promo';
+export type TableSuivie = 'commandes' | 'commandes_journal' | 'products' | 'product_variants' | 'codes_promo' | 'messages';
 export type EtatTempsReel = 'connexion' | 'direct' | 'coupe';
 type Ecouteur = (table: TableSuivie, changement: { eventType: string; new: Record<string, unknown>; old: Record<string, unknown> }) => void;
 
@@ -32,6 +32,7 @@ type Contexte = {
   enLigne: boolean;
   tempsReel: EtatTempsReel;
   nouvelles: number;
+  messagesNonLus: number;
   enCours: number;
   executer: <T>(libelle: string, action: () => Promise<T>, options?: { reussite?: string }) => Promise<Resultat<T>>;
   notifier: (m: Omit<Message, 'id'>) => void;
@@ -91,6 +92,7 @@ export default function AppliGestion({ children }: { children: React.ReactNode }
   const [enLigne, setEnLigne] = useState(true);
   const [tempsReel, setTempsReel] = useState<EtatTempsReel>('connexion');
   const [nouvelles, setNouvelles] = useState(0);
+  const [messagesNonLus, setMessagesNonLus] = useState(0);
   const [enCours, setEnCours] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
   const [attente, setAttente] = useState<ServiceWorker | null>(null);
@@ -167,7 +169,8 @@ export default function AppliGestion({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (!session || !role || !avecCadre) return;
     let canal: RealtimeChannel | null = supabase.channel('gestion');
-    const tables: TableSuivie[] = ['commandes', 'commandes_journal', 'products', 'product_variants', 'codes_promo'];
+    // Messages de contact : lisibles par l'administrateur seulement
+    const tables: TableSuivie[] = ['commandes', 'commandes_journal', 'products', 'product_variants', 'codes_promo', ...(role === 'admin' ? ['messages' as const] : [])];
     for (const table of tables) {
       canal = canal.on('postgres_changes', { event: '*', schema: 'public', table }, (p) =>
         diffuser(table, { eventType: p.eventType, new: (p.new ?? {}) as Record<string, unknown>, old: (p.old ?? {}) as Record<string, unknown> }));
@@ -206,6 +209,17 @@ export default function AppliGestion({ children }: { children: React.ReactNode }
     compterNouvelles();
     return ecouter(['commandes'], () => { compterNouvelles(); });
   }, [session?.user?.id, role, avecCadre, compterNouvelles, ecouter]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // --- Pastille « messages non lus » (administrateur) -----------------------
+  const compterMessages = useCallback(async () => {
+    const { count, error } = await supabase.from('messages').select('id', { count: 'exact', head: true }).eq('lu', false);
+    if (!error && typeof count === 'number') setMessagesNonLus(count);
+  }, []);
+  useEffect(() => {
+    if (!session || role !== 'admin' || !avecCadre) return;
+    compterMessages();
+    return ecouter(['messages', 'commandes'], (table) => { if (table === 'messages' || table === 'commandes') compterMessages(); });
+  }, [session?.user?.id, role, avecCadre, compterMessages, ecouter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // --- Enregistrements -----------------------------------------------------
   const changerEnCours = (d: number) => { enCoursRef.current += d; setEnCours(enCoursRef.current); };
@@ -299,13 +313,13 @@ export default function AppliGestion({ children }: { children: React.ReactNode }
   const valeur = useMemo<Contexte>(() => ({
     session, role, prenom,
     peut: (d) => peutRole(role, d),
-    enLigne, tempsReel, nouvelles, enCours,
+    enLigne, tempsReel, nouvelles, messagesNonLus, enCours,
     executer, notifier, ecouter,
     installation: { possible: !!invite, installee, lancer: async () => { if (invite) { await invite.prompt(); setInvite(null); } } },
     miseAJour: { prete: !!attente, version: VERSION, appliquer: appliquerMiseAJour },
     deconnecter,
     verrouiller: () => setVerrouille(true),
-  }), [session, role, prenom, enLigne, tempsReel, nouvelles, enCours, executer, notifier, ecouter, invite, installee, attente, appliquerMiseAJour, deconnecter]);
+  }), [session, role, prenom, enLigne, tempsReel, nouvelles, messagesNonLus, enCours, executer, notifier, ecouter, invite, installee, attente, appliquerMiseAJour, deconnecter]);
 
   if (!avecCadre) return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;
 

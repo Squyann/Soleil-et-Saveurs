@@ -153,7 +153,14 @@ export default function AidePage() {
     setFormStatus('sending');
 
     try {
-      const payload = { 
+      // Identifiant créé ici : le visiteur ne peut pas relire le message
+      // enregistré, il en a besoin pour prévenir la boutique.
+      const id = typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+            (Number(c) ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))).toString(16));
+      const payload = {
+        id,
         nom: contactName.trim(), 
         email: contactEmail.trim(), 
         message: contactMessage.trim(),
@@ -168,6 +175,14 @@ export default function AidePage() {
         console.error('Erreur Supabase:', error);
         throw new Error(error.message || 'Erreur inconnue');
       }
+
+      // E-mail à la boutique (la notification sur téléphone part de la base)
+      fetch('/api/notify-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+        keepalive: true,
+      }).catch(() => {});
 
       setFormStatus('sent');
       setContactName('');
