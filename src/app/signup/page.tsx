@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
@@ -25,6 +25,14 @@ export default function SignupPage() {
   const [acceptsMarketing, setAcceptsMarketing] = useState(false);
   const [cgvAccepte, setCgvAccepte] = useState(false);
   const router = useRouter();
+  const refErreur = useRef<HTMLParagraphElement>(null);
+
+  // Le message d'erreur est en haut du formulaire : sur téléphone, on y
+  // ramène la personne, qui vient de toucher le bouton tout en bas.
+  const afficherErreur = (message: string) => {
+    setError(message);
+    requestAnimationFrame(() => refErreur.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+  };
 
   // --- LOGIQUE DE CONFETTIS ---
   const triggerConfetti = () => {
@@ -51,7 +59,16 @@ export default function SignupPage() {
   const isEligibleZone = estDepartementLivre(addressDept);
 
   // --- VALIDATIONS ---
-  const isPhoneValid = phone.replace(/\s/g, '').length === 10;
+  // Accepte 06 12 34 56 78, 06.12.34.56.78, +33 6 12 34 56 78, 0033…
+  // (le remplissage automatique d'Android met souvent le format +33).
+  const normaliserTelephone = (valeur: string) => {
+    let chiffres = valeur.replace(/\D/g, '');
+    if (chiffres.startsWith('0033')) chiffres = '0' + chiffres.slice(4);
+    else if (chiffres.startsWith('33') && chiffres.length === 11) chiffres = '0' + chiffres.slice(2);
+    return chiffres;
+  };
+  const telephoneNormalise = normaliserTelephone(phone);
+  const isPhoneValid = /^0[1-9]\d{8}$/.test(telephoneNormalise);
   
   const calculateAge = (date: string) => {
     if (!date) return 0;
@@ -86,12 +103,40 @@ export default function SignupPage() {
     } else { setSuggestions([]); }
   }, [address, addressDept]);
 
+  // Messages de Supabase (en anglais) traduits pour la clientèle.
+  const traduireErreur = (err: unknown) => {
+    const e = (err ?? {}) as { code?: unknown; message?: unknown };
+    const code = String(e.code || '');
+    const message = String(e.message || '').toLowerCase();
+    if (code === 'user_already_exists' || code === 'email_exists' || message.includes('already registered')) {
+      return "Un compte existe déjà avec cette adresse e-mail. Connectez-vous, ou utilisez « Mot de passe oublié » sur la page de connexion.";
+    }
+    if (code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' || message.includes('rate limit')) {
+      return "Trop de tentatives en peu de temps. Merci de réessayer dans quelques minutes.";
+    }
+    if (code === 'email_address_invalid' || (message.includes('invalid') && message.includes('email'))) {
+      return "Adresse e-mail invalide. Vérifiez qu'elle est bien écrite.";
+    }
+    if (code === 'weak_password' || message.includes('password')) {
+      return "Mot de passe trop faible : 8 caractères minimum.";
+    }
+    if (message.includes('sending') || message.includes('confirmation') || message.includes('not authorized')) {
+      return "Votre compte n'a pas pu être créé : l'e-mail de confirmation n'a pas pu être envoyé. Merci de réessayer un peu plus tard ou de nous contacter.";
+    }
+    if (message.includes('failed to fetch') || message.includes('network')) {
+      return "Connexion impossible. Vérifiez votre connexion internet puis réessayez.";
+    }
+    return "L'inscription n'a pas pu aboutir. Merci de réessayer ou de nous contacter.";
+  };
+
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isAdult) { setError("Vous devez être majeur."); return; }
-    if (!isEligibleZone) { setError("Livraison uniquement dans le 78."); return; }
-    if (!isPhoneValid) { setError("Téléphone invalide."); return; }
-    if (!cgvAccepte) { setError("Vous devez accepter les CGV et la politique de confidentialité."); return; }
+    if (!isAdult) { afficherErreur("L'inscription est réservée aux personnes majeures."); return; }
+    if (!isPhoneValid) { afficherErreur("Numéro de téléphone invalide : indiquez 10 chiffres, par exemple 06 12 34 56 78."); return; }
+    if (!addressDept) { afficherErreur("Choisissez votre adresse dans la liste qui s'affiche sous le champ Adresse."); return; }
+    if (!isEligibleZone) { afficherErreur("Livraison uniquement dans le 78."); return; }
+    if (password.length < 8) { afficherErreur("Le mot de passe doit contenir au moins 8 caractères."); return; }
+    if (!cgvAccepte) { afficherErreur("Cochez la case pour accepter les CGV et la politique de confidentialité."); return; }
 
     setLoading(true);
     setError(null);
@@ -102,7 +147,7 @@ export default function SignupPage() {
       if (cleanReferral) {
         const { data: refValide } = await supabase.rpc('referral_code_valide', { p_code: cleanReferral });
         if (!refValide) {
-          setError("Code de parrainage invalide.");
+          afficherErreur("Code de parrainage invalide.");
           setLoading(false);
           return;
         }
@@ -117,7 +162,7 @@ export default function SignupPage() {
             last_name: lastName,
             full_name: `${firstName} ${lastName}`,
             birth_date: birthDate,
-            phone: phone,
+            phone: telephoneNormalise,
             address: address,
             referral_code_used: cleanReferral || null,
             referral_processed: false,
@@ -133,8 +178,8 @@ export default function SignupPage() {
         router.push('/login?message=check-email');
       }, 2000);
 
-    } catch (err: any) {
-      setError(err.message || "Erreur lors de l'inscription");
+    } catch (err: unknown) {
+      afficherErreur(traduireErreur(err));
       setLoading(false);
     }
   };
@@ -154,7 +199,7 @@ export default function SignupPage() {
     >
       <form onSubmit={handleSignup} className="flex flex-col gap-4">
         {error && (
-          <p role="alert" className={messageErreur}>
+          <p ref={refErreur} role="alert" className={`${messageErreur} scroll-mt-24`}>
             <AlertCircle className="w-[18px] h-[18px] shrink-0" aria-hidden /> {error}
           </p>
         )}
@@ -195,6 +240,9 @@ export default function SignupPage() {
             <MapPin className={iconeChamp} aria-hidden />
             <input id="inscription-adresse" type="text" required autoComplete="off" maxLength={200} placeholder="Tapez votre adresse…" value={address} onChange={(e) => { setAddress(e.target.value); setAddressDept(null); }} className={champAvecIcone} />
           </div>
+          {address.length > 5 && !addressDept && suggestions.length === 0 && (
+            <p className="mt-1.5 text-[13px] leading-snug font-semibold text-olivier-gris">Choisissez votre adresse dans la liste des suggestions.</p>
+          )}
           {suggestions.length > 0 && (
             <div className="absolute z-20 left-0 right-0 top-full mt-1.5 bg-white border border-[#E0D3C0] rounded-2xl shadow-2xl overflow-hidden">
               {suggestions.map((s: any) => (
@@ -260,7 +308,7 @@ export default function SignupPage() {
         </label>
 
         <button type="submit"
-          disabled={loading || !isEligibleZone || !isPhoneValid || !isAdult || password.length < 8 || !cgvAccepte}
+          disabled={loading}
           className={`${boutonPrincipal} mt-1`}
         >
           {loading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" aria-label="Création du compte" /> : <>Rejoindre Soleil et Saveurs <ArrowRight className="w-[22px] h-[22px] shrink-0" strokeWidth={2.4} aria-hidden /></>}
