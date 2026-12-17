@@ -37,6 +37,26 @@ export default function LoginPage() {
     setResetLoading(false);
   };
 
+  // Messages de Supabase (en anglais) traduits pour la clientèle.
+  const traduireErreur = (err: unknown) => {
+    const e = (err ?? {}) as { code?: unknown; message?: unknown };
+    const code = String(e.code || '');
+    const message = String(e.message || '').toLowerCase();
+    if (code === 'invalid_credentials' || message.includes('invalid login credentials')) {
+      return "E-mail ou mot de passe incorrect.";
+    }
+    if (code === 'email_not_confirmed' || message.includes('not confirmed')) {
+      return "Votre adresse e-mail n'est pas encore confirmée : cliquez sur le lien reçu par e-mail (pensez à regarder dans les spams).";
+    }
+    if (code.startsWith('over_') || message.includes('rate limit')) {
+      return "Trop de tentatives en peu de temps. Merci de réessayer dans quelques minutes.";
+    }
+    if (message.includes('failed to fetch') || message.includes('network')) {
+      return "Connexion impossible. Vérifiez votre connexion internet puis réessayez.";
+    }
+    return "La connexion n'a pas pu aboutir. Merci de réessayer ou de nous contacter.";
+  };
+
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -52,8 +72,8 @@ export default function LoginPage() {
 
       router.push('/');
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Erreur lors de la connexion");
+    } catch (err: unknown) {
+      setError(traduireErreur(err));
     } finally {
       setLoading(false);
     }
@@ -74,7 +94,17 @@ export default function LoginPage() {
       <form onSubmit={handleLogin} className="flex flex-col gap-4 lg:gap-[18px]">
         {error && (
           <p role="alert" className={messageErreur}>
-            <AlertCircle className="w-[18px] h-[18px] shrink-0" aria-hidden />{error}
+            <AlertCircle className="w-[18px] h-[18px] shrink-0" aria-hidden />
+            <span>
+              {error}
+              {error === "E-mail ou mot de passe incorrect." && (
+                <>
+                  {' '}Pas encore de compte ?{' '}
+                  <Link href="/signup" className="font-extrabold underline underline-offset-2">Créez-le ici</Link>.
+                  {' '}Mot de passe perdu ? Cliquez sur « Oublié ? ».
+                </>
+              )}
+            </span>
           </p>
         )}
 

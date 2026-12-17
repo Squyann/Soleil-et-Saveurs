@@ -18,6 +18,8 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self'",
+      // Confettis de l'inscription (canvas-confetti) : web worker en blob:
+      "worker-src 'self' blob:",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.resend.com https://api-adresse.data.gouv.fr https://router.project-osrm.org",
       "frame-ancestors 'none'",
     ].join('; '),
