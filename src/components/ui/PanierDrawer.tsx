@@ -985,8 +985,8 @@ export default function PanierDrawer({ isOpen, onClose, user: propUser }: Panier
                   <span className="titre text-[26px] leading-none">Total</span>
                   <strong className="text-[30px] font-black tracking-tight leading-none text-terre-cuite tabular-nums">{formatPrix(totalFinal)}</strong>
                 </div>
-                <button type="button" disabled={confirmationImpossible} onClick={envoyerCommande} className={`${boutonPrincipal} !justify-center`}>
-                  {chargement ? <Loader2 className="w-6 h-6 animate-spin" aria-label="Envoi de la commande" /> : methodePaiement === 'Ligne' ? 'Payer par carte' : 'Confirmer la commande'}
+                <button type="button" disabled={confirmationImpossible} onClick={envoyerCommande} className={`${boutonPrincipal} !justify-center text-center leading-tight`}>
+                  {chargement ? <Loader2 className="w-6 h-6 animate-spin" aria-label="Envoi de la commande" /> : methodePaiement === 'Ligne' ? 'Payer par carte' : 'Commander avec obligation de paiement'}
                 </button>
                 {!chargement && manques.length > 0 && (
                   <p className="text-center text-[12.5px] font-semibold text-olivier-gris">Il manque : {manques.join(', ')}.</p>
