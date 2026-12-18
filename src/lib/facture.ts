@@ -90,6 +90,7 @@ export interface LigneDocument {
   prixUnitaireHT: string;
   remise: string;
   totalHT: number;
+  totalTTC: number; // montant payé pour la ligne, avant remise sur la commande
 }
 
 export interface MontantsDocument {
@@ -179,6 +180,10 @@ export function calculerMontants(source: {
       : `Remise fidélité ou parrainage (−${pct} %)`;
 
   const htLignes = repartir(produitsHT, ttcLignes);
+  // Montant TTC affiché sur chaque ligne. Sans remise sur la commande, les
+  // lignes s'additionnent exactement au total des produits (un éventuel écart
+  // d'arrondi des anciennes commandes est réparti sur les lignes).
+  const ttcAffiches = aRemise || ecartTTC === 0 ? ttcLignes : repartir(totalTTC - fraisTTC, ttcLignes);
 
   const lignes = items.map((item, i): LigneDocument => {
     const qte = Number(item.quantite || item.quantity) || 0;
@@ -194,7 +199,7 @@ export function calculerMontants(source: {
     if (reduit && offerts <= 0 && promo > 0 && Math.abs(prixBase * (1 - promo / 100) - prixApplique) < 0.006) {
       remise = `−${promo} %`;
     } else if (reduit || offerts > 0) {
-      const montant = Math.round((qteEffective * prixBase * 100) / (1 + TAUX_TVA / 100)) - htLignes[i];
+      const montant = Math.round(qteEffective * prixBase * 100) - ttcAffiches[i];
       if (montant > 0) remise = moins(montant);
     }
 
@@ -205,6 +210,7 @@ export function calculerMontants(source: {
       prixUnitaireHT: `${euros(horsTaxe(centimes(prixBase)))}${auPoids ? ' / kg' : ''}`,
       remise,
       totalHT: htLignes[i],
+      totalTTC: ttcAffiches[i],
     };
   });
 
@@ -377,10 +383,10 @@ ${facture?.remplace ? `<p class="remplace">Annule et remplace le document ${echa
 
 <table>
 <thead>
-<tr><th scope="col">Désignation</th><th scope="col">Quantité</th><th scope="col">Prix unit. HT</th><th scope="col">Remise</th><th scope="col">TVA</th><th scope="col">Total HT</th></tr>
+<tr><th scope="col">Désignation</th><th scope="col">Quantité</th><th scope="col">Prix unit. HT</th><th scope="col">Remise</th><th scope="col">TVA</th><th scope="col">Total TTC</th></tr>
 </thead>
 <tbody>
-${montants.lignes.map((l) => `<tr><td><strong>${echapper(l.designation)}</strong>${l.detail ? `<span class="detail">${echapper(l.detail)}</span>` : ''}</td><td>${echapper(l.quantite)}</td><td>${l.prixUnitaireHT}</td><td${l.remise === '—' ? '' : ' class="remise"'}>${l.remise}</td><td>${tauxAffiche}</td><td class="total">${euros(l.totalHT)}</td></tr>`).join('\n')}
+${montants.lignes.map((l) => `<tr><td><strong>${echapper(l.designation)}</strong>${l.detail ? `<span class="detail">${echapper(l.detail)}</span>` : ''}</td><td>${echapper(l.quantite)}</td><td>${l.prixUnitaireHT}</td><td${l.remise === '—' ? '' : ' class="remise"'}>${l.remise}</td><td>${tauxAffiche}</td><td class="total">${euros(l.totalTTC)}</td></tr>`).join('\n')}
 </tbody>
 </table>
 
