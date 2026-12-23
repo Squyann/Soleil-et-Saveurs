@@ -45,10 +45,12 @@ const nextConfig: NextConfig = {
     // threads tournent dans le processus du build : plus aucun `node` lancé.
     turbopackPluginRuntimeStrategy: 'workerThreads',
   },
-  // Anciennes adresses de fiches produits renommées : redirection permanente
-  // pour que les liens déjà partagés et Google trouvent la nouvelle page.
+  // Redirections permanentes : une seule adresse pour le site (sans « www »),
+  // et anciennes adresses de fiches produits renommées, pour que les liens déjà
+  // partagés et Google trouvent la bonne page.
   async redirects() {
     return [
+      { source: '/:chemin*', has: [{ type: 'host', value: 'www.soleiletsaveurs.fr' }], destination: 'https://soleiletsaveurs.fr/:chemin*', permanent: true },
       { source: '/produits/mini-concombre-4', destination: '/produits/mini-concombre-x3', permanent: true },
     ];
   },

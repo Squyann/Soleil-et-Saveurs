@@ -12,7 +12,8 @@
 //                                   l'équipe : les autres sont prévenus
 //  POST { action: 'test' }          notification d'essai sur ses appareils
 //  POST { action: 'rappels' }       tâche planifiée (toutes les 15 min,
-//                                   en-tête x-rappels) : commandes à
+//                                   en-tête x-rappels) : nouvelles commandes
+//                                   dont l'alerte n'est pas partie, commandes à
 //                                   confirmer depuis 2 h, résumé du soir à 19 h,
 //                                   nouveaux messages du formulaire de contact
 //                                   (aussi appelé dès l'arrivée d'un message)
@@ -117,10 +118,51 @@ async function diffuser(evenement: Evenement, m: Message, options: { seulement?:
 const prix = (n: unknown) => `${(Number(n) || 0).toFixed(2).replace('.', ',')} €`;
 const jourCourt = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', timeZone: 'Europe/Paris' }) : '');
 
+type CommandeAnnoncee = { id: number; nom_client: string | null; total: unknown; date_livraison: string | null; adresse_livraison: string | null };
+
+// Alerte « Nouvelle commande », une seule fois par commande (null si déjà
+// partie). Si aucun téléphone n'a pu être joint, la marque est retirée : la
+// tâche planifiée réessaiera.
+async function annoncerCommande(c: CommandeAnnoncee) {
+  const cle = `commande-${c.id}`;
+  if (!(await premiereFois(cle))) return null;
+  const ville = (c.adresse_livraison ?? '').match(/\b\d{5}\s+([^,]+)/)?.[1]?.trim();
+  const proche = !!c.date_livraison && c.date_livraison <= jourParis(1);
+  let r = { destinataires: 0, envoyes: 0 };
+  let echec = false;
+  try {
+    r = await diffuser('nouvelle_commande', {
+      titre: `Nouvelle commande n° ${c.id}`,
+      texte: [c.nom_client, prix(c.total), c.date_livraison ? `livraison ${jourCourt(c.date_livraison)}` : null, ville].filter(Boolean).join(' · '),
+      url: `/gestion/commandes/${c.id}`,
+      cle,
+    }, { urgent: proche });
+    echec = r.destinataires > 0 && r.envoyes === 0;
+  } catch (e) {
+    console.error('[notifications] commande', c.id, e);
+    echec = true;
+  }
+  if (echec) await admin.from('notifications_envoyees').delete().eq('cle', cle);
+  return r;
+}
+
 // Rappels à heure fixe (appelés toutes les 15 minutes par pg_cron)
 async function rappels() {
   const r: Record<string, unknown> = {};
   const heure = heureParis();
+  // Rattrapage : l'alerte est demandée par le site au moment de la commande,
+  // sans nouvel essai si le service ne répond pas. On l'envoie ici pour les
+  // commandes des 2 dernières heures qui ne l'ont pas eue (au-delà, le rappel
+  // « à confirmer » prend le relais). Une minute de marge pour l'appel du site.
+  const { data: recentes } = await admin.from('commandes').select('id, nom_client, total, date_livraison, adresse_livraison')
+    .eq('statut', 'En attente')
+    .gt('created_at', new Date(Date.now() - 2 * 3600 * 1000).toISOString())
+    .lt('created_at', new Date(Date.now() - 60 * 1000).toISOString())
+    .order('created_at');
+  let rattrapees = 0;
+  for (const c of recentes ?? []) if ((await annoncerCommande(c))?.envoyes) rattrapees++;
+  if (rattrapees) r.rattrapees = rattrapees;
+
   // Commandes « Nouvelle » depuis plus de 2 h (pas pendant les heures calmes :
   // elles seront signalées à 7 h)
   if (heure >= 7 && heure < 22) {
@@ -218,16 +260,8 @@ Deno.serve(async (req) => {
       const recente = Date.now() - new Date(c.created_at).getTime() < 30 * 60 * 1000;
       if (!equipe && !(c.user_id === user.id && recente)) return json({ error: 'Non autorisé' }, 403);
       const resultats: Record<string, unknown> = {};
-      if (await premiereFois(`commande-${id}`)) {
-        const ville = (c.adresse_livraison ?? '').match(/\b\d{5}\s+([^,]+)/)?.[1]?.trim();
-        const proche = !!c.date_livraison && c.date_livraison <= jourParis(1);
-        resultats.commande = await diffuser('nouvelle_commande', {
-          titre: `Nouvelle commande n° ${id}`,
-          texte: [c.nom_client, prix(c.total), c.date_livraison ? `livraison ${jourCourt(c.date_livraison)}` : null, ville].filter(Boolean).join(' · '),
-          url: `/gestion/commandes/${id}`,
-          cle: `commande-${id}`,
-        }, { urgent: proche });
-      }
+      const annonce = await annoncerCommande(c);
+      if (annonce) resultats.commande = annonce;
       // Stock bas après cette commande (une alerte par produit et par jour)
       const produits = [...new Set((Array.isArray(c.contenu_panier) ? c.contenu_panier : []).map((l: { id?: string }) => l.id).filter(Boolean))] as string[];
       if (produits.length) {
